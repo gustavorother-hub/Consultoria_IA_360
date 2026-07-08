@@ -1421,7 +1421,43 @@ main {
 }
 
 .interview-question {
+  display: grid;
+  gap: 18px;
   padding: 22px;
+}
+
+.consultant-prompt {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-left: 3px solid var(--petroleum-blue);
+  background: rgba(15, 76, 92, 0.07);
+}
+
+.consultant-prompt span {
+  color: var(--petroleum-blue);
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.consultant-prompt p {
+  margin: 0;
+  color: var(--executive-navy);
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+.question-body {
+  display: grid;
+  gap: 14px;
+}
+
+.question-body h2 {
+  margin: 0;
+  color: var(--executive-navy);
+  font-size: 1.22rem;
+  line-height: 1.24;
 }
 
 .interview-question label {
