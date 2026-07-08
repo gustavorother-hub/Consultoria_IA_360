@@ -627,8 +627,81 @@ const defaultQuestionApplicability = {
   applicableRespondentRoles: ["all"],
 };
 
+function slugifyOptionValue(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/r\$/g, "reais")
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 80);
+}
+
+function inferDiagnosticSignal(blockId, questionId, label) {
+  const text = String(label || "").toLowerCase();
+
+  if (/duplic|copiad|digitad|manual|planilha|confer|refeit|corrig|atualiz/.test(text)) return "retrabalho_operacional";
+  if (/atras|trav|gargal|demora|praz|fila|sobrecarga|limite|pressÃ£o|pressão/.test(text)) return "gargalo_operacional";
+  if (/perdid|esfri|oportunidade|receita|vender|margem|custo|caixa|faturamento/.test(text)) return "sinal_economico";
+  if (/depend|concentr|lideran|pessoa|memÃ³ria|memória|ausente|falta/.test(text)) return "dependencia_critica";
+  if (/dados|indicador|informa|relat|decis|histÃ³rico|historico|painel/.test(text)) return "maturidade_dados";
+  if (/governan|regra|polÃ­tica|politica|lgpd|seguran|privacidade|aprova/.test(text)) return "sinal_governanca";
+  if (/crm|erp|sistema|integra|ferramenta|autom/.test(text)) return "maturidade_tecnologica";
+  if (/qualidade|confian|relacionamento|agilidade|conhecimento|controle|centralizado/.test(text)) return "capacidade_existente";
+
+  return `${blockId}_${questionId}_diagnostico`;
+}
+
+function optionReportMeaning(question, label, diagnosticSignal) {
+  const meaningBySignal = {
+    retrabalho_operacional: "hÃ¡ indÃ­cio de retrabalho, esforÃ§o manual ou risco de erro na rotina",
+    gargalo_operacional: "hÃ¡ sinal de gargalo, atraso ou limitaÃ§Ã£o de capacidade operacional",
+    sinal_economico: "hÃ¡ relaÃ§Ã£o direta com potencial econÃ´mico, perda comercial ou pressÃ£o de margem",
+    dependencia_critica: "hÃ¡ sinal de dependÃªncia crÃ­tica de pessoas, conhecimento ou decisÃ£o concentrada",
+    maturidade_dados: "hÃ¡ sinal sobre maturidade de dados, confiabilidade da informaÃ§Ã£o ou qualidade da decisÃ£o",
+    sinal_governanca: "hÃ¡ sinal de governanÃ§a, seguranÃ§a, responsabilidade ou risco de uso sem critÃ©rio",
+    maturidade_tecnologica: "hÃ¡ sinal sobre maturidade tecnolÃ³gica, integraÃ§Ã£o ou potencial de automaÃ§Ã£o",
+    capacidade_existente: "hÃ¡ capacidade existente que deve ser preservada ou usada como base de evoluÃ§Ã£o",
+  };
+
+  return `${label}: ${meaningBySignal[diagnosticSignal] || question.reportHook}`;
+}
+
+function normalizeLibraryOption(option, blockId, question, optionIndex) {
+  const optionObject = typeof option === "object" && option ? option : { label: option };
+  const label = optionObject.label || String(optionObject.value || "");
+  const value = optionObject.value || `${question.id}_${slugifyOptionValue(label) || optionIndex + 1}`;
+  const diagnosticSignal = optionObject.diagnosticSignal || inferDiagnosticSignal(blockId, question.id, label);
+
+  return {
+    label,
+    value,
+    diagnosticSignal,
+    indicesImpact: optionObject.indicesImpact || question.indices || [],
+    reportMeaning: optionObject.reportMeaning || optionReportMeaning(question, label, diagnosticSignal),
+  };
+}
+
+function questionExamples(question, options) {
+  if (Array.isArray(question.examples) && question.examples.length) return question.examples;
+
+  const firstOption = options[0]?.label || "uma situaÃ§Ã£o marcada";
+  const secondOption = options[1]?.label || "outro sinal observado";
+
+  return [
+    `Exemplo: se vocÃª marcou "${firstOption}", acrescente onde isso aparece com mais frequÃªncia.`,
+    `Exemplo: se tambÃ©m ocorre "${secondOption}", informe a Ã¡rea, rotina ou momento em que isso acontece.`,
+  ];
+}
+
+function guidedHelpText(question) {
+  return `${question.helpText} Marque todas as situaÃ§Ãµes que acontecem com alguma frequÃªncia. Use o complemento apenas para citar um exemplo, Ã¡rea envolvida ou consequÃªncia observada.`;
+}
+
 function createLibraryQuestion(blockId, question, questionIndex) {
   const blockMetadata = questionMetadataByBlock[blockId] || {};
+  const options = question.options.map((option, optionIndex) => normalizeLibraryOption(option, blockId, question, optionIndex));
 
   return {
     id: question.id,
@@ -641,9 +714,10 @@ function createLibraryQuestion(blockId, question, questionIndex) {
     consultantPrompt: question.consultantPrompt,
     objective: question.objective,
     hypothesis: question.hypothesis || question.reportHook || question.objective,
-    options: question.options,
-    detailPlaceholder: question.detailPlaceholder,
-    helpText: question.helpText,
+    options,
+    detailPlaceholder: question.shortDetailPlaceholder || "Se quiser, acrescente um exemplo rÃ¡pido.",
+    helpText: guidedHelpText(question),
+    examples: questionExamples(question, options),
     reportHook: question.reportHook,
     findingType: question.findingType || blockMetadata.findingType || "achado_consultivo",
     indices: question.indices,
@@ -703,7 +777,7 @@ const adminItems = [
 ];
 
 const ASSESSMENT_STORAGE_KEY = "geia_assessment_build_01";
-const ASSESSMENT_FLOW_VERSION = "question-library-build-03";
+const ASSESSMENT_FLOW_VERSION = "ASSESSMENT_GUIDED_MULTISELECT_BUILD_04";
 const app = document.querySelector("#app");
 let assessmentState = loadAssessmentState();
 
@@ -712,6 +786,7 @@ function defaultAssessmentState() {
     flowVersion: ASSESSMENT_FLOW_VERSION,
     currentStage: 0,
     answers: {},
+    blockNotes: {},
     hasStarted: false,
     orientationSeen: false,
     completed: false,
@@ -730,6 +805,7 @@ function loadAssessmentState() {
       ...parsed,
       flowVersion: ASSESSMENT_FLOW_VERSION,
       answers: parsed.answers || {},
+      blockNotes: parsed.blockNotes || {},
       currentStage: Number.isInteger(parsed.currentStage) ? parsed.currentStage : parsed.step || 0,
     };
   } catch {
@@ -1263,6 +1339,7 @@ function diagnosisPage() {
         </div>
         <div class="interview-questions">
           ${stage.questions.map((question) => interviewQuestion(stage, question)).join("")}
+          ${blockReflectionField(stage)}
         </div>
         <div class="diagnosis-actions">
           ${actionButton("Voltar", "stage-back", "secondary")}
@@ -1299,7 +1376,7 @@ function assessmentProgressPanel(currentIndex, progress) {
 function interviewQuestion(stage, question) {
   const key = answerKey(stage.id, question.id);
   const answer = getStructuredAnswer(key, question);
-  const selectedOption = answer.selectedOption || "";
+  const selectedOptions = answer.selectedOptions || [];
   const detailValue = answer.detail || "";
   const questionText = question.question || question.title;
 
@@ -1311,34 +1388,66 @@ function interviewQuestion(stage, question) {
       </div>
       <div class="question-body">
         <h2>${escapeHtml(questionText)}</h2>
+        <p class="selection-guidance">Selecione uma ou mais opÃ§Ãµes.</p>
         <div class="answer-options" role="group" aria-label="${escapeHtml(questionText)}">
           ${question.options
             .map(
-              (option) => `
+              (option) => {
+                const isSelected = selectedOptions.includes(option.value) || answer.selectedOption === option.label || answer.selectedOption === option.value;
+                return `
                 <button
-                  class="option-card ${option === selectedOption ? "selected" : ""}"
+                  class="option-card ${isSelected ? "selected" : ""}"
                   type="button"
                   data-action="select-option"
                   data-answer-option="${key}"
-                  data-option-value="${escapeHtml(option)}"
-                  aria-pressed="${option === selectedOption ? "true" : "false"}"
+                  data-option-value="${escapeHtml(option.value)}"
+                  aria-pressed="${isSelected ? "true" : "false"}"
                 >
-                  ${escapeHtml(option)}
+                  <span>${escapeHtml(option.label)}</span>
                 </button>
-              `
+              `;
+              }
             )
             .join("")}
         </div>
       </div>
       <label class="detail-field" for="${key}">
-        <span>Detalhes adicionais</span>
-        <textarea id="${key}" data-answer-detail="${key}" rows="4" placeholder="${escapeHtml(question.detailPlaceholder)}">${escapeHtml(detailValue)}</textarea>
+        <span>Complemento opcional</span>
+        <textarea id="${key}" data-answer-detail="${key}" rows="2" placeholder="${escapeHtml(question.detailPlaceholder)}">${escapeHtml(detailValue)}</textarea>
       </label>
-      <button class="help-answer" type="button" data-action="toggle-help">Preciso de ajuda para responder</button>
-      <div class="answer-example">
+      <div class="question-support-actions">
+        <button class="help-answer" type="button" data-action="toggle-help">Preciso de ajuda para responder</button>
+        <button class="help-answer" type="button" data-action="toggle-examples">Ver exemplos</button>
+      </div>
+      <div class="answer-help">
         <strong>Ajuda do Consultor Virtual</strong>
         <p>${escapeHtml(question.helpText)}</p>
       </div>
+      <div class="answer-examples">
+        <strong>Exemplos</strong>
+        <ul>
+          ${question.examples.map((example) => `<li>${escapeHtml(example)}</li>`).join("")}
+        </ul>
+      </div>
+    </article>
+  `;
+}
+
+function blockReflectionKey(stageId) {
+  return `${stageId}.block_reflection`;
+}
+
+function blockReflectionField(stage) {
+  const key = blockReflectionKey(stage.id);
+  const value = assessmentState.blockNotes?.[key] || "";
+
+  return `
+    <article class="block-reflection">
+      <label for="${key}">
+        <span>Fechamento do tema</span>
+        <strong>O que faltou nas opÃ§Ãµes acima ou que seria importante entender sobre este tema?</strong>
+        <textarea id="${key}" data-block-note="${key}" rows="6" placeholder="Use este espaÃ§o para acrescentar contexto, exceÃ§Ãµes, exemplos ou algo que nÃ£o apareceu nas opÃ§Ãµes.">${escapeHtml(value)}</textarea>
+      </label>
     </article>
   `;
 }
@@ -1355,18 +1464,23 @@ function getStructuredAnswer(key, question) {
   const existing = assessmentState.answers[key];
 
   if (isStructuredAnswer(existing)) {
+    const legacySelectedOption = existing.selectedOption ? [existing.selectedOption] : [];
+    const rawSelectedOptions = Array.isArray(existing.selectedOptions) ? existing.selectedOptions : legacySelectedOption;
+    const selectedOptions = normalizeSelectedOptionValues(question, rawSelectedOptions);
+
     return {
-      selectedOption: "",
+      selectedOptions,
       detail: "",
       objective: question?.objective || "",
       indices: question?.indices || [],
       reportHook: question?.reportHook || "",
       ...existing,
+      selectedOptions,
     };
   }
 
   return {
-    selectedOption: "",
+    selectedOptions: [],
     detail: typeof existing === "string" ? existing : "",
     objective: question?.objective || "",
     indices: question?.indices || [],
@@ -1376,13 +1490,28 @@ function getStructuredAnswer(key, question) {
   };
 }
 
-function answerToText(answer) {
+function optionLabelForValue(question, value) {
+  const option = question?.options?.find((item) => item.value === value || item.label === value);
+  return option?.label || value;
+}
+
+function normalizeSelectedOptionValues(question, values = []) {
+  return [...new Set(values
+    .map((value) => question?.options?.find((option) => option.value === value || option.label === value)?.value || value)
+    .filter(Boolean))];
+}
+
+function answerToText(answer, question = null) {
   if (typeof answer === "string") return answer.trim();
   if (!isStructuredAnswer(answer)) return "";
 
-  return [answer.selectedOption, answer.detail]
+  const selectedValues = Array.isArray(answer.selectedOptions) ? answer.selectedOptions : [];
+  const selectedLabels = selectedValues.map((value) => optionLabelForValue(question, value));
+  const legacySelected = answer.selectedOption ? [optionLabelForValue(question, answer.selectedOption)] : [];
+
+  return [...new Set([...selectedLabels, ...legacySelected, answer.detail]
     .map((part) => String(part || "").trim())
-    .filter(Boolean)
+    .filter(Boolean))]
     .join(" - ");
 }
 
@@ -1391,7 +1520,7 @@ function isAnswerFilled(answer) {
 }
 
 function getAnswer(stageId, questionId) {
-  return answerToText(assessmentState.answers[answerKey(stageId, questionId)]);
+  return answerToText(assessmentState.answers[answerKey(stageId, questionId)], findQuestionByKey(answerKey(stageId, questionId)));
 }
 
 function getAssessmentProgress() {
@@ -1676,10 +1805,25 @@ function findQuestionByKey(key) {
   return stage?.questions.find((question) => question.id === questionId) || null;
 }
 
+function selectedOptionDetails(question, selectedOptions = []) {
+  return selectedOptions
+    .map((value) => question?.options?.find((option) => option.value === value || option.label === value))
+    .filter(Boolean)
+    .map((option) => ({
+      label: option.label,
+      value: option.value,
+      diagnosticSignal: option.diagnosticSignal,
+      indicesImpact: option.indicesImpact,
+      reportMeaning: option.reportMeaning,
+    }));
+}
+
 function setStructuredAnswer(key, question, patch) {
   const [stageId, questionId] = String(key || "").split(".");
+  const currentAnswer = getStructuredAnswer(key, question);
+  const selectedOptions = normalizeSelectedOptionValues(question, patch.selectedOptions || currentAnswer.selectedOptions || []);
   const nextAnswer = {
-    ...getStructuredAnswer(key, question),
+    ...currentAnswer,
     stageId,
     questionId,
     question: question?.question || question?.title || "",
@@ -1687,6 +1831,8 @@ function setStructuredAnswer(key, question, patch) {
     indices: question?.indices || [],
     reportHook: question?.reportHook || "",
     ...patch,
+    selectedOptions,
+    selectedOptionDetails: selectedOptionDetails(question, selectedOptions),
     updatedAt: new Date().toISOString(),
   };
 
@@ -1698,14 +1844,31 @@ function setStructuredAnswer(key, question, patch) {
   saveAssessmentState();
 }
 
-function setAnswerOption(key, value) {
+function toggleAnswerOption(key, value) {
   const question = findQuestionByKey(key);
-  setStructuredAnswer(key, question, { selectedOption: value });
+  const currentAnswer = getStructuredAnswer(key, question);
+  const selectedOptions = currentAnswer.selectedOptions.includes(value)
+    ? currentAnswer.selectedOptions.filter((item) => item !== value)
+    : [...currentAnswer.selectedOptions, value];
+
+  setStructuredAnswer(key, question, { selectedOptions, selectedOption: "" });
 }
 
 function setAnswerDetail(key, value) {
   const question = findQuestionByKey(key);
   setStructuredAnswer(key, question, { detail: value });
+}
+
+function setBlockNote(key, value) {
+  assessmentState.hasStarted = true;
+  assessmentState.orientationSeen = true;
+  assessmentState.blockNotes = {
+    ...(assessmentState.blockNotes || {}),
+    [key]: value,
+  };
+  assessmentState.completed = false;
+  assessmentState.report = null;
+  saveAssessmentState();
 }
 
 function setAnswer(key, value) {
@@ -1794,19 +1957,22 @@ function bindAssessmentFlow() {
     item.addEventListener("click", () => {
       const key = item.dataset.answerOption;
       const value = item.dataset.optionValue;
-      setAnswerOption(key, value);
+      toggleAnswerOption(key, value);
 
-      item.closest(".answer-options")?.querySelectorAll(".option-card").forEach((option) => {
-        const isSelected = option === item;
-        option.classList.toggle("selected", isSelected);
-        option.setAttribute("aria-pressed", String(isSelected));
-      });
+      const isSelected = item.classList.toggle("selected");
+      item.setAttribute("aria-pressed", String(isSelected));
     });
   });
 
   document.querySelectorAll("[data-answer-detail]").forEach((input) => {
     input.addEventListener("input", () => {
       setAnswerDetail(input.dataset.answerDetail, input.value);
+    });
+  });
+
+  document.querySelectorAll("[data-block-note]").forEach((input) => {
+    input.addEventListener("input", () => {
+      setBlockNote(input.dataset.blockNote, input.value);
     });
   });
 
@@ -1818,7 +1984,13 @@ function bindAssessmentFlow() {
 
   document.querySelectorAll('[data-action="toggle-help"]').forEach((item) => {
     item.addEventListener("click", () => {
-      item.closest(".interview-question")?.classList.toggle("show-example");
+      item.closest(".interview-question")?.classList.toggle("show-help");
+    });
+  });
+
+  document.querySelectorAll('[data-action="toggle-examples"]').forEach((item) => {
+    item.addEventListener("click", () => {
+      item.closest(".interview-question")?.classList.toggle("show-examples");
     });
   });
 

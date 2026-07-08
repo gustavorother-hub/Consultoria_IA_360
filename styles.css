@@ -1033,6 +1033,13 @@ main {
   gap: 10px;
 }
 
+.selection-guidance {
+  margin: -4px 0 0;
+  color: var(--slate-gray);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
 .option-card {
   width: 100%;
   min-height: 54px;
@@ -1049,6 +1056,10 @@ main {
     background 160ms ease,
     color 160ms ease,
     transform 160ms ease;
+}
+
+.option-card span {
+  display: block;
 }
 
 .option-card:hover,
@@ -1426,6 +1437,12 @@ main {
   padding: 22px;
 }
 
+.question-support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
 .consultant-prompt {
   display: grid;
   gap: 8px;
@@ -1497,7 +1514,8 @@ main {
   font-weight: 800;
 }
 
-.answer-example {
+.answer-help,
+.answer-examples {
   display: none;
   margin-top: 14px;
   padding: 14px;
@@ -1505,19 +1523,72 @@ main {
   background: rgba(232, 184, 122, 0.12);
 }
 
+.interview-question.show-help .answer-help,
+.interview-question.show-examples .answer-examples,
 .interview-question.show-example .answer-example {
   display: block;
 }
 
+.answer-help strong,
+.answer-examples strong,
 .answer-example strong {
   color: var(--executive-navy);
   font-size: 0.86rem;
 }
 
+.answer-help p,
 .answer-example p {
   margin: 6px 0 0;
   color: var(--graphite);
   font-size: 0.9rem;
+}
+
+.answer-examples ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--graphite);
+  font-size: 0.9rem;
+}
+
+.answer-examples li + li {
+  margin-top: 6px;
+}
+
+.block-reflection {
+  padding: 22px;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 0 14px 42px rgba(15, 23, 42, 0.04);
+}
+
+.block-reflection label {
+  display: grid;
+  gap: 10px;
+}
+
+.block-reflection span {
+  color: var(--petroleum-blue);
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.block-reflection strong {
+  color: var(--executive-navy);
+  font-size: 1rem;
+}
+
+.block-reflection textarea {
+  width: 100%;
+  min-height: 150px;
+  resize: vertical;
+  border: 1px solid var(--light-gray);
+  border-radius: 4px;
+  padding: 14px;
+  color: var(--graphite);
+  background: #f8fafc;
+  outline: none;
 }
 
 .assessment-report-hero {
