@@ -77,17 +77,136 @@ const methodology = [
   },
 ];
 
-const assessmentStages = [
+const questionLibrarySeedBlocks = [
+  {
+    id: "qualificacao",
+    title: "Qualificação inicial",
+    explanation: "Antes de aprofundar, o Consultor Virtual entende o porte, o contexto e o papel de quem está respondendo.",
+    questions: [
+      {
+        id: "realidade_atual",
+        question: "Qual realidade descreve melhor o negócio hoje?",
+        consultantPrompt: "Para começar com a lente correta, preciso entender que tipo de operação estamos analisando. Isso muda a forma de ler risco, maturidade e potencial.",
+        objective: "Classificar o contexto organizacional para calibrar complexidade, governança e potencial econômico.",
+        options: ["Profissional autônomo", "Pequena empresa", "Média empresa", "Grande empresa"],
+        detailPlaceholder: "Descreva brevemente como o negócio opera hoje e se há unidades, sócios ou parceiros relevantes.",
+        helpText: "Observe a estrutura real de decisão e execução. Se a empresa parece estar entre dois portes, escolha o que melhor representa a rotina atual e explique a diferença no detalhe.",
+        indices: ["ICO", "IPE", "IGIA"],
+        reportHook: "Calibra o Pré-Diagnóstico pelo porte real da operação, evitando recomendações desproporcionais ao nível de complexidade e governança.",
+      },
+      {
+        id: "porte_operacao",
+        question: "Quantas pessoas participam da operação?",
+        consultantPrompt: "Agora quero medir o tamanho prático da operação, não apenas o quadro formal. Pessoas envolvidas revelam dependências, comunicação e capacidade de mudança.",
+        objective: "Estimar escala operacional, dependência de pessoas-chave e esforço de coordenação.",
+        options: ["Até 5 pessoas", "6 a 20 pessoas", "21 a 100 pessoas", "Acima de 100 pessoas"],
+        detailPlaceholder: "Inclua equipe própria, terceiros recorrentes, parceiros ou áreas que participam do fluxo principal.",
+        helpText: "Considere quem executa, decide, aprova ou sustenta a rotina. O número aproximado já ajuda a identificar complexidade e risco de coordenação.",
+        indices: ["ICO", "IPA", "IPV"],
+        reportHook: "Ajuda a identificar se a perda de valor vem de escala, comunicação, concentração de tarefas ou falta de padronização.",
+      },
+      {
+        id: "faturamento_anual",
+        question: "Qual faixa representa melhor o faturamento anual?",
+        consultantPrompt: "Esta resposta não é para julgar o negócio. Ela ajuda a dimensionar impacto, urgência e o nível de esforço que faria sentido em uma próxima etapa.",
+        objective: "Dimensionar potencial econômico e proporcionalidade das oportunidades identificadas.",
+        options: [
+          "Até R$500 mil/ano",
+          "R$500 mil a R$2 milhões/ano",
+          "R$2 milhões a R$10 milhões/ano",
+          "R$10 milhões a R$50 milhões/ano",
+          "Acima de R$50 milhões/ano",
+          "Prefiro não informar agora",
+        ],
+        detailPlaceholder: "Se preferir, indique apenas se o negócio cresce, estabilizou ou está sob pressão de margem.",
+        helpText: "Use a faixa mais próxima. Se não quiser informar, tudo bem: descreva no detalhe se a empresa tem margem apertada, crescimento forte ou receita recorrente.",
+        indices: ["IPE", "IPV"],
+        reportHook: "Conecta achados operacionais ao potencial econômico e à gravidade de perdas recorrentes.",
+      },
+      {
+        id: "papel_decisao",
+        question: "Como você participa dessa decisão?",
+        consultantPrompt: "Também preciso entender de qual lugar você observa a empresa. A leitura muda quando a resposta vem de quem decide, executa ou acompanha a rotina.",
+        objective: "Identificar nível de patrocínio, visão operacional e capacidade de decisão sobre mudanças.",
+        options: ["Dono/sócio", "Diretor/executivo", "Gestor de área", "Profissional responsável pela operação", "Outro"],
+        detailPlaceholder: "Explique sua função, área de atuação e quanto você participa das decisões sobre processos e tecnologia.",
+        helpText: "Marque o papel mais próximo da sua responsabilidade real. Se você acumula funções, escolha a posição com maior influência sobre mudanças.",
+        indices: ["IGIA", "IMIA"],
+        reportHook: "Mostra o nível de patrocínio e a perspectiva usada para interpretar prioridades, riscos e viabilidade de adoção.",
+      },
+      {
+        id: "area_negocio",
+        question: "Qual setor representa melhor o negócio?",
+        consultantPrompt: "Por fim, quero situar o setor. O mesmo gargalo pode ter impacto diferente em saúde, serviços, comércio, indústria ou tecnologia.",
+        objective: "Contextualizar processos, riscos, dados e oportunidades conforme o setor predominante.",
+        options: ["Serviços profissionais", "Saúde", "Educação", "Comércio", "Indústria", "Tecnologia", "Imobiliário", "Outro"],
+        detailPlaceholder: "Informe o nicho, público atendido, produto ou serviço principal, se isso ajudar a contextualizar.",
+        helpText: "Escolha a fonte principal de receita. Se a empresa atua em mais de um setor, marque o predominante e detalhe os demais.",
+        indices: ["IPE", "IPA", "IGIA"],
+        reportHook: "Permite conectar achados a riscos setoriais, dinâmica de receita e maturidade esperada para o tipo de operação.",
+      },
+    ],
+  },
   {
     id: "contexto",
     title: "Contexto do negócio",
     explanation: "Começamos pelo momento da empresa, pelas prioridades e pelos limites atuais de evolução.",
     questions: [
-      ["motivacao", "O que motivou você a procurar esta conversa hoje?", "Buscamos IA porque a operação cresceu, mas os processos ainda dependem de controles manuais e decisões concentradas."],
-      ["momento_atual", "Como você descreveria o momento atual da empresa?", "A empresa tem demanda, mas precisa organizar melhor processos, dados e acompanhamento para crescer com segurança."],
-      ["prioridade", "Qual é a principal prioridade da empresa nos próximos meses?", "Reduzir retrabalho, melhorar atendimento e aumentar previsibilidade comercial."],
-      ["funcionando_bem", "O que hoje está funcionando bem?", "A relação com clientes e a qualidade da entrega são pontos fortes."],
-      ["limite_evolucao", "O que hoje mais limita a evolução do negócio?", "Falta de tempo, informações dispersas e pouca clareza sobre onde automatizar primeiro."],
+      {
+        id: "motivacao",
+        question: "O que trouxe esta conversa para a pauta agora?",
+        consultantPrompt: "Antes de falar de ferramentas, quero entender o sinal de negócio que acendeu essa necessidade. Normalmente existe uma pressão, uma perda ou uma ambição por trás.",
+        objective: "Identificar gatilho estratégico, urgência e tipo de valor esperado.",
+        options: ["Crescimento ficou difícil de controlar", "A rotina consome tempo demais", "Margem ou custo virou pressão", "Clientes exigem mais velocidade", "A liderança quer mais clareza"],
+        detailPlaceholder: "Conte o episódio, meta ou incômodo que tornou esse tema importante agora.",
+        helpText: "Observe o que mudou recentemente: volume, margem, equipe, clientes, concorrência, atrasos ou decisões mais difíceis. O gatilho ajuda a priorizar o diagnóstico.",
+        indices: ["IPE", "IPV", "IMIA"],
+        reportHook: "Define a tensão principal que levou ao assessment e orienta se o achado central é crescimento, eficiência, risco ou clareza executiva.",
+      },
+      {
+        id: "momento_atual",
+        question: "Como está o momento da empresa?",
+        consultantPrompt: "Quero posicionar a empresa no ciclo atual. Uma operação em crescimento pede uma leitura diferente de uma operação em reorganização ou sob pressão.",
+        objective: "Ler fase do negócio, capacidade de absorção de mudança e risco operacional associado.",
+        options: ["Crescendo com controle", "Crescendo com gargalos", "Estável, mas pouco previsível", "Reorganizando processos", "Sob pressão por resultado"],
+        detailPlaceholder: "Descreva o momento em poucas linhas, incluindo mudanças recentes de demanda, equipe, margem ou atendimento.",
+        helpText: "Escolha a frase que melhor explica a rotina dos últimos meses. O detalhe deve mostrar se a empresa tem fôlego para mudar ou precisa primeiro reduzir pressão.",
+        indices: ["ICO", "IPE", "IPV"],
+        reportHook: "Ajuda a interpretar se as oportunidades devem focar escala, estabilização, previsibilidade ou redução de perda de valor.",
+      },
+      {
+        id: "prioridade",
+        question: "Qual prioridade pesa mais nos próximos meses?",
+        consultantPrompt: "Se precisássemos proteger foco executivo, eu gostaria de saber qual resultado não pode ficar difuso neste ciclo.",
+        objective: "Capturar prioridade de negócio que deve orientar achados e próximos passos.",
+        options: ["Vender mais com previsibilidade", "Reduzir retrabalho e custo", "Melhorar experiência do cliente", "Organizar indicadores de gestão", "Escalar sem perder controle"],
+        detailPlaceholder: "Explique por que essa prioridade vem antes das outras e qual área sente mais impacto.",
+        helpText: "Não escolha a prioridade mais genérica. Escolha aquela que, se avançar, destrava valor mensurável para o negócio nos próximos meses.",
+        indices: ["IPE", "IPA", "IGIA"],
+        reportHook: "Conecta o Pré-Diagnóstico a uma prioridade executiva, evitando uma lista solta de problemas sem hierarquia.",
+      },
+      {
+        id: "funcionando_bem",
+        question: "O que não deveria ser perdido?",
+        consultantPrompt: "Toda melhoria precisa respeitar o que já sustenta o negócio. Quero identificar ativos que devem ser preservados antes de mexer em processos.",
+        objective: "Identificar forças operacionais, comerciais ou culturais que não devem ser prejudicadas.",
+        options: ["Qualidade da entrega", "Confiança dos clientes", "Agilidade da equipe", "Conhecimento técnico", "Relacionamento próximo"],
+        detailPlaceholder: "Cite exemplos concretos do que funciona bem e por que isso diferencia a empresa.",
+        helpText: "Observe o que clientes elogiam, o que a equipe faz bem sem grande esforço e o que sustenta receita ou reputação.",
+        indices: ["IPE", "IGIA"],
+        reportHook: "Registra ativos que devem orientar qualquer recomendação, reduzindo risco de eficiência operacional à custa de valor percebido.",
+      },
+      {
+        id: "limite_evolucao",
+        question: "O que mais limita a evolução hoje?",
+        consultantPrompt: "Agora quero localizar o principal freio. Normalmente ele aparece como atraso, dependência, falta de informação ou decisão lenta.",
+        objective: "Identificar restrição dominante que gera perda de valor ou impede escala.",
+        options: ["Tempo da equipe virou gargalo", "Informações ficam espalhadas", "Rotinas dependem de controle manual", "Decisões ficam concentradas", "Resultados são pouco previsíveis"],
+        detailPlaceholder: "Descreva onde esse limite aparece, com exemplos de impacto em cliente, equipe, receita ou gestão.",
+        helpText: "Observe a restrição que se repete e cria consequências. Se várias opções fizerem sentido, escolha a que mais bloqueia avanço hoje.",
+        indices: ["ICO", "IPA", "IPV"],
+        reportHook: "Define a restrição central para achados de risco, perda operacional e hipóteses futuras de melhoria.",
+      },
     ],
   },
   {
@@ -95,11 +214,61 @@ const assessmentStages = [
     title: "Operação e processos",
     explanation: "Aqui investigamos como o trabalho acontece na prática e onde surgem perdas, atrasos ou dependências.",
     questions: [
-      ["processos_importantes", "Quais processos são mais importantes para a empresa funcionar bem?", "Atendimento, vendas, entrega, financeiro e acompanhamento dos clientes."],
-      ["retrabalho", "Onde costuma haver retrabalho, atraso ou erro?", "No follow-up comercial, na conferência de informações e na geração de relatórios."],
-      ["controles_manuais", "Quais atividades ainda dependem muito de planilhas, WhatsApp, e-mail ou controles manuais?", "Controle de propostas, lembretes de retorno, cobranças e consolidação de indicadores."],
-      ["dependencia_pessoa", "Existe algum processo que depende demais de uma pessoa específica?", "Sim. Algumas decisões e informações importantes ficam concentradas na liderança."],
-      ["pressao_demanda", "Se a demanda aumentasse, qual parte da operação sofreria primeiro?", "Atendimento e entrega, porque ainda dependem de acompanhamento manual."],
+      {
+        id: "processos_importantes",
+        question: "Quais rotinas sustentam o negócio?",
+        consultantPrompt: "Quero separar as rotinas realmente críticas daquelas que apenas ocupam tempo. As críticas são as que afetam receita, entrega, cliente ou controle.",
+        objective: "Mapear processos centrais para impacto, continuidade e priorização operacional.",
+        options: ["Captação e vendas", "Atendimento e relacionamento", "Entrega ou produção", "Financeiro e cobrança", "Gestão e acompanhamento"],
+        detailPlaceholder: "Liste as rotinas críticas, quem participa delas e o que acontece quando falham.",
+        helpText: "Observe quais fluxos não podem parar sem afetar cliente, caixa, prazo, qualidade ou decisão da liderança.",
+        indices: ["ICO", "IPA", "IPV"],
+        reportHook: "Identifica onde uma melhoria teria maior impacto por estar ligada ao funcionamento essencial do negócio.",
+      },
+      {
+        id: "retrabalho",
+        question: "Onde o trabalho costuma voltar?",
+        consultantPrompt: "Retrabalho é um sinal forte de processo mal definido, dado incompleto ou decisão feita tarde. Quero entender onde isso aparece com mais frequência.",
+        objective: "Detectar perda operacional, falhas de qualidade e pontos de padronização futura.",
+        options: ["Atendimento precisa refazer informações", "Dados precisam ser conferidos", "Relatórios são refeitos", "Financeiro corrige lançamentos", "Entrega volta por ajuste"],
+        detailPlaceholder: "Descreva exemplos recentes de retrabalho, causa provável e frequência.",
+        helpText: "Observe tarefas que precisam ser repetidas, corrigidas ou revisadas por falta de padrão, informação incompleta ou falha de passagem.",
+        indices: ["ICO", "IPA", "IPV"],
+        reportHook: "Aponta perdas de tempo e qualidade que podem compor achados sobre complexidade, desperdício e potencial de automação.",
+      },
+      {
+        id: "controles_manuais",
+        question: "Onde o controle ainda é manual?",
+        consultantPrompt: "Quero localizar pontos em que a operação depende de memória, planilha, mensagem ou conferência manual para seguir funcionando.",
+        objective: "Mapear dependência de controles informais e risco de inconsistência operacional.",
+        options: ["Follow-up e lembretes", "Propostas e negociações", "Indicadores e relatórios", "Aprovações e solicitações", "Cadastros e atualizações"],
+        detailPlaceholder: "Informe quais ferramentas são usadas, quem atualiza e que problema aparece quando o controle falha.",
+        helpText: "Observe onde alguém precisa copiar informação, lembrar prazo, procurar mensagem, atualizar planilha ou conferir dado antes de agir.",
+        indices: ["ICO", "IPA", "IGIA", "IPV"],
+        reportHook: "Mostra oportunidades futuras de padronização e automação, além de riscos de informação duplicada ou esquecida.",
+      },
+      {
+        id: "dependencia_pessoa",
+        question: "Onde há dependência de uma pessoa?",
+        consultantPrompt: "Quando uma rotina depende demais de alguém específico, a empresa pode até funcionar bem, mas fica vulnerável. Quero entender se isso acontece.",
+        objective: "Identificar concentração de conhecimento, decisão ou execução em pessoas-chave.",
+        options: ["Decisões ficam na liderança", "Conhecimento técnico fica concentrado", "Comercial depende de poucos contatos", "Operação depende de uma pessoa", "Processos já são bem distribuídos"],
+        detailPlaceholder: "Explique qual rotina depende de quem e o que acontece quando essa pessoa não está disponível.",
+        helpText: "Observe onde a equipe trava quando alguém falta, demora a responder ou precisa aprovar tudo.",
+        indices: ["ICO", "IGIA", "IPV"],
+        reportHook: "Evidencia risco de continuidade e maturidade de governança operacional.",
+      },
+      {
+        id: "pressao_demanda",
+        question: "Se a demanda crescesse, onde travaria primeiro?",
+        consultantPrompt: "Vamos testar a operação em cenário de crescimento. O primeiro ponto de ruptura costuma revelar a prioridade real de melhoria.",
+        objective: "Identificar gargalo de escala e fragilidade operacional sob aumento de volume.",
+        options: ["Entrada de novos contatos", "Orçamento e proposta", "Entrega ou produção", "Financeiro e cobrança", "Gestão de prazos e prioridades"],
+        detailPlaceholder: "Descreva o gargalo provável e quais sinais já indicam essa limitação.",
+        helpText: "Observe a etapa que ficaria lenta, confusa ou dependente de esforço extra se o volume aumentasse 30% ou 50%.",
+        indices: ["ICO", "IPA", "IPE", "IPV"],
+        reportHook: "Projeta risco de escala e mostra onde crescimento pode virar perda de margem, atraso ou queda de qualidade.",
+      },
     ],
   },
   {
@@ -107,11 +276,61 @@ const assessmentStages = [
     title: "Clientes e receita",
     explanation: "O objetivo é entender como oportunidades chegam, avançam e eventualmente se perdem.",
     questions: [
-      ["origem_clientes", "Como os clientes chegam hoje até a empresa?", "Indicações, WhatsApp, Instagram e base atual de clientes."],
-      ["primeiro_contato", "Como acontece o primeiro atendimento ou contato comercial?", "Normalmente por WhatsApp, com registro manual e pouca padronização."],
-      ["oportunidades_perdidas", "Existem oportunidades que se perdem por demora, falta de retorno ou falta de acompanhamento?", "Sim. Alguns contatos não recebem retorno no tempo ideal."],
-      ["acompanha_propostas", "Como a empresa acompanha propostas, negociações e retornos?", "Por planilhas e mensagens, sem um fluxo único de acompanhamento."],
-      ["clientes_base", "Existem clientes que poderiam comprar mais, mas não são trabalhados de forma estruturada?", "Sim. A base atual tem potencial, mas não há rotina clara de reativação."],
+      {
+        id: "origem_clientes",
+        question: "De onde vêm as oportunidades?",
+        consultantPrompt: "Quero entender a origem da demanda porque previsibilidade de receita começa antes da venda: começa no canal e no tipo de oportunidade que chega.",
+        objective: "Identificar canais de aquisição, dependência comercial e previsibilidade de demanda.",
+        options: ["Indicações recorrentes", "WhatsApp e redes sociais", "Site ou tráfego pago", "Prospecção ativa", "Base atual de clientes"],
+        detailPlaceholder: "Descreva quais canais trazem mais volume, qualidade ou recorrência.",
+        helpText: "Observe não só quantidade, mas também qualidade: quem chega mais pronto, quem compra melhor e onde a empresa depende de sorte ou relacionamento.",
+        indices: ["IPE", "IPA", "IPV"],
+        reportHook: "Ajuda a avaliar previsibilidade comercial, dependência de canal e potencial de perda de receita no funil.",
+      },
+      {
+        id: "primeiro_contato",
+        question: "Como o primeiro contato é tratado?",
+        consultantPrompt: "O primeiro contato costuma revelar muita coisa: velocidade, padrão, registro e clareza sobre quem deve agir.",
+        objective: "Avaliar padronização, velocidade e rastreabilidade do atendimento inicial.",
+        options: ["Cada pessoa responde do seu jeito", "Existe um roteiro simples", "Há registro em sistema", "Especialista assume direto", "O retorno depende da disponibilidade"],
+        detailPlaceholder: "Descreva o caminho do cliente desde a primeira mensagem até o próximo passo comercial.",
+        helpText: "Observe tempo de resposta, perguntas feitas, registro da conversa, passagem para responsáveis e acompanhamento posterior.",
+        indices: ["ICO", "IPA", "IPE", "IPV"],
+        reportHook: "Mostra risco de perda no início do funil e maturidade do atendimento como processo, não apenas como esforço individual.",
+      },
+      {
+        id: "oportunidades_perdidas",
+        question: "Oportunidades esfriam por falta de acompanhamento?",
+        consultantPrompt: "Quero investigar perdas que nem sempre aparecem no financeiro: contatos que eram bons, mas não receberam retorno, prioridade ou sequência.",
+        objective: "Identificar perda de receita por ausência de follow-up, rotina comercial ou visibilidade.",
+        options: ["Acontece com frequência", "Acontece em picos de demanda", "Acontece em casos pontuais", "Não conseguimos medir", "Quase não acontece"],
+        detailPlaceholder: "Cite exemplos de oportunidades que esfriaram e o que faltou para avançarem.",
+        helpText: "Observe propostas sem retorno, leads esquecidos, mensagens não respondidas, ausência de agenda de follow-up ou falta de dono para a próxima ação.",
+        indices: ["IPE", "IPA", "IPV"],
+        reportHook: "Quantifica qualitativamente perda de valor comercial e indica onde previsibilidade pode estar sendo comprometida.",
+      },
+      {
+        id: "acompanha_propostas",
+        question: "Como propostas e retornos são acompanhados?",
+        consultantPrompt: "Depois do primeiro contato, quero saber se a oportunidade vira um fluxo visível ou se passa a depender da memória de alguém.",
+        objective: "Avaliar controle comercial, gestão de pipeline e risco de oportunidades invisíveis.",
+        options: ["Planilhas atualizadas manualmente", "Mensagens e e-mails soltos", "CRM ou sistema de pipeline", "Controle individual por responsável", "Não há rotina clara"],
+        detailPlaceholder: "Explique como propostas são registradas, quem acompanha e como retornos são cobrados.",
+        helpText: "Observe se a liderança consegue saber o que está aberto, parado, perdido, ganho e quem deve agir em cada caso.",
+        indices: ["ICO", "IPA", "IPE", "IPV"],
+        reportHook: "Revela maturidade do funil e risco de perda por baixa visibilidade comercial.",
+      },
+      {
+        id: "clientes_base",
+        question: "A base atual é trabalhada com método?",
+        consultantPrompt: "Muitas empresas buscam novos clientes enquanto deixam valor parado na própria base. Quero entender se isso acontece aqui.",
+        objective: "Identificar potencial econômico em recorrência, reativação e expansão da base existente.",
+        options: ["Há rotina ativa de relacionamento", "Ações acontecem sem frequência", "Só lembramos quando há campanha", "Não sabemos medir potencial", "O modelo não depende de base"],
+        detailPlaceholder: "Descreva oportunidades de recompra, recorrência, indicação, reativação ou venda complementar.",
+        helpText: "Observe clientes antigos, recorrentes, inativos ou satisfeitos que poderiam comprar mais, indicar ou receber ofertas complementares.",
+        indices: ["IPE", "IPA", "IPV"],
+        reportHook: "Aponta potencial econômico escondido na base e risco de receita subaproveitada.",
+      },
     ],
   },
   {
@@ -119,11 +338,61 @@ const assessmentStages = [
     title: "Informações e decisões",
     explanation: "Nesta etapa observamos se os dados apoiam decisões ou se ainda existe dependência excessiva de percepção.",
     questions: [
-      ["informacoes_essenciais", "Quais informações são essenciais para gerir a empresa?", "Volume de leads, propostas, conversão, prazo de entrega, inadimplência e satisfação dos clientes."],
-      ["onde_ficam", "Onde essas informações ficam hoje?", "Em planilhas, WhatsApp, documentos e alguns sistemas separados."],
-      ["decisoes_dados", "As decisões são tomadas com dados confiáveis ou mais com base em experiência e percepção?", "Parte com dados, mas muitas decisões ainda dependem de experiência e sensação da equipe."],
-      ["relatorios_manuais", "Quais relatórios são montados manualmente?", "Relatórios comerciais, financeiros e de produtividade operacional."],
-      ["falta_informacao", "Onde a falta de informação atrapalha uma decisão importante?", "Na priorização de clientes, previsão de demanda e identificação de gargalos."],
+      {
+        id: "informacoes_essenciais",
+        question: "Quais indicadores guiam a gestão?",
+        consultantPrompt: "Quero separar dados úteis de dados apenas disponíveis. Indicador bom é aquele que muda uma decisão ou revela uma perda.",
+        objective: "Identificar informações críticas para gestão, controle e priorização.",
+        options: ["Vendas e conversão", "Prazos e produtividade", "Custos, margem e caixa", "Satisfação e atendimento", "Capacidade, estoque ou produção"],
+        detailPlaceholder: "Liste os indicadores acompanhados e quais decisões dependem deles.",
+        helpText: "Observe quais números a liderança usa para decidir preço, equipe, investimento, prioridade, atendimento ou correção de rota.",
+        indices: ["IGIA", "IPE", "IPA"],
+        reportHook: "Define quais dados são críticos para maturidade de gestão e onde a empresa pode ganhar clareza executiva.",
+      },
+      {
+        id: "onde_ficam",
+        question: "Onde ficam as informações críticas?",
+        consultantPrompt: "Agora quero entender o caminho da informação. Quando dados importantes ficam espalhados, a decisão pode ficar lenta ou pouco confiável.",
+        objective: "Avaliar dispersão, acessibilidade e confiabilidade das fontes de dados.",
+        options: ["Planilhas de áreas diferentes", "Mensagens, e-mails e documentos", "Sistemas que não conversam", "Sistema centralizado", "Memória das pessoas"],
+        detailPlaceholder: "Explique onde ficam os dados essenciais, quem atualiza e quem consegue acessar.",
+        helpText: "Observe se alguém precisa procurar informação em muitos lugares, perguntar para pessoas específicas ou conferir versões antes de decidir.",
+        indices: ["IGIA", "ICO", "IPA", "IPV"],
+        reportHook: "Sinaliza risco de decisão com dados dispersos, baixa rastreabilidade e perda de tempo para consolidar informação.",
+      },
+      {
+        id: "decisoes_dados",
+        question: "Como as decisões importantes são tomadas?",
+        consultantPrompt: "Quero entender se a empresa decide com evidências consistentes ou se depende mais de experiência, urgência e percepção individual.",
+        objective: "Avaliar maturidade decisória, confiabilidade de dados e dependência de julgamento informal.",
+        options: ["Dados confiáveis orientam a decisão", "Dados e experiência são combinados", "Experiência pesa mais que dados", "Faltam dados no momento certo", "Varia muito por área"],
+        detailPlaceholder: "Dê um exemplo recente de decisão importante e quais informações estavam disponíveis.",
+        helpText: "Observe se os dados chegam no tempo certo, se são confiáveis e se todos enxergam a mesma informação ao decidir.",
+        indices: ["IGIA", "IMIA", "IPE"],
+        reportHook: "Indica maturidade de decisão e risco de gestão baseada em percepção quando dados críticos não estão prontos.",
+      },
+      {
+        id: "relatorios_manuais",
+        question: "Que relatórios exigem montagem manual?",
+        consultantPrompt: "Relatórios manuais são bons indicadores de retrabalho. Eles mostram onde dados existem, mas ainda não viraram rotina confiável.",
+        objective: "Mapear esforço recorrente de consolidação, conferência e reporte.",
+        options: ["Comercial e pipeline", "Financeiro e cobrança", "Produtividade e operação", "Atendimento e clientes", "Não há relatórios regulares"],
+        detailPlaceholder: "Explique quais relatórios são montados, por quem, com que frequência e quanto tempo consomem.",
+        helpText: "Observe relatórios feitos em planilhas, apresentações ou mensagens recorrentes que dependem de copiar, colar, conferir ou pedir dados.",
+        indices: ["ICO", "IPA", "IGIA", "IPV"],
+        reportHook: "Evidencia perda operacional por consolidação manual e indica dados que poderiam ganhar rotina mais confiável.",
+      },
+      {
+        id: "falta_informacao",
+        question: "Que decisão sofre por falta de informação?",
+        consultantPrompt: "Quero localizar uma decisão importante que hoje chega atrasada, incompleta ou depende de intuição porque falta informação confiável.",
+        objective: "Identificar lacunas de dados com impacto direto em receita, custo, atendimento ou gestão.",
+        options: ["Priorizar clientes ou oportunidades", "Prever demanda e capacidade", "Contratar ou alocar equipe", "Controlar margem e custos", "Encontrar gargalos operacionais"],
+        detailPlaceholder: "Descreva a decisão afetada, o dado que falta e a consequência dessa falta.",
+        helpText: "Observe decisões que poderiam ser melhores com histórico, alerta, painel, indicador ou registro mais confiável.",
+        indices: ["IGIA", "IPE", "IPV"],
+        reportHook: "Conecta lacunas de informação a perda de valor, risco executivo e oportunidades de maturidade analítica.",
+      },
     ],
   },
   {
@@ -131,11 +400,61 @@ const assessmentStages = [
     title: "Pessoas e rotina",
     explanation: "A análise considera carga de trabalho, conhecimento crítico e disposição para mudança.",
     questions: [
-      ["conhecimento_critico", "Quais pessoas ou áreas concentram mais conhecimento crítico?", "Comercial, financeiro e a liderança operacional."],
-      ["carga_equipe", "A equipe está mais sobrecarregada, equilibrada ou ociosa?", "Algumas pessoas-chave estão sobrecarregadas, principalmente em períodos de maior demanda."],
-      ["tarefas_desgaste", "Quais tarefas geram mais desgaste?", "Cobrança de retorno, conferência manual, atualização de planilhas e busca de informações."],
-      ["resistencia_mudanca", "Existe resistência a mudanças de processo ou tecnologia?", "Existe alguma resistência quando a mudança parece complexa ou sem benefício claro."],
-      ["ausencia_chave", "O que aconteceria se uma pessoa-chave ficasse ausente por alguns dias?", "Alguns processos ficariam lentos porque nem tudo está documentado ou distribuído."],
+      {
+        id: "conhecimento_critico",
+        question: "Onde está o conhecimento crítico?",
+        consultantPrompt: "Quero entender onde está o conhecimento que faz a empresa funcionar quando surge uma exceção, uma decisão difícil ou um problema urgente.",
+        objective: "Identificar concentração de conhecimento e risco de continuidade.",
+        options: ["Na liderança", "No comercial ou atendimento", "Na operação ou entrega", "No financeiro ou administrativo", "Na equipe técnica"],
+        detailPlaceholder: "Explique qual conhecimento fica concentrado e o que a empresa perde quando ele não está acessível.",
+        helpText: "Observe quem sabe resolver exceções, lembrar histórico, interpretar cliente, aprovar caminhos ou encontrar informação que não está documentada.",
+        indices: ["ICO", "IGIA", "IPV"],
+        reportHook: "Mostra risco de dependência humana e maturidade de documentação, governança e continuidade operacional.",
+      },
+      {
+        id: "carga_equipe",
+        question: "Como está a carga da equipe?",
+        consultantPrompt: "Carga de trabalho ajuda a entender se a empresa tem espaço para melhorar ou se a rotina já opera no limite.",
+        objective: "Avaliar pressão operacional, capacidade de adoção e risco de sobrecarga.",
+        options: ["Sobrecarga constante", "Sobrecarga em áreas-chave", "Carga equilibrada", "Ociosidade em alguns momentos", "Oscila muito por período"],
+        detailPlaceholder: "Descreva quais áreas sentem pressão, quando isso acontece e quais tarefas geram acúmulo.",
+        helpText: "Observe horas extras, atrasos, filas, acúmulo de mensagens, dependência de pessoas-chave e variações sazonais.",
+        indices: ["ICO", "IPA", "IPV"],
+        reportHook: "Ajuda a avaliar se oportunidades futuras devem priorizar alívio operacional, redistribuição de rotina ou previsibilidade de demanda.",
+      },
+      {
+        id: "tarefas_desgaste",
+        question: "Quais tarefas mais desgastam a equipe?",
+        consultantPrompt: "Quero identificar tarefas que consomem energia sem gerar valor proporcional. Elas costumam revelar perdas silenciosas.",
+        objective: "Detectar tarefas repetitivas, burocráticas, fragmentadas ou propensas a erro.",
+        options: ["Cobrar retornos e prazos", "Conferir dados e documentos", "Atualizar controles", "Procurar informações", "Responder dúvidas repetidas"],
+        detailPlaceholder: "Descreva as tarefas, frequência, responsáveis e impacto na rotina.",
+        helpText: "Observe atividades que a equipe evita, refaz, reclama, deixa para depois ou executa com muita atenção para não errar.",
+        indices: ["ICO", "IPA", "IPV"],
+        reportHook: "Sinaliza perda de produtividade e oportunidades futuras de padronização, automação ou apoio à rotina.",
+      },
+      {
+        id: "resistencia_mudanca",
+        question: "Como a equipe reage a mudanças?",
+        consultantPrompt: "Antes de qualquer avanço, quero entender a disposição real para mudar processos. A adoção depende tanto da rotina quanto da tecnologia.",
+        objective: "Avaliar risco de adoção, clareza de benefícios e maturidade para mudança.",
+        options: ["Resiste quando muda a rotina", "Aceita se houver orientação clara", "Adota bem quando vê benefício", "Propõe melhorias com frequência", "Não sei avaliar"],
+        detailPlaceholder: "Conte como a equipe reagiu a mudanças recentes de processo, sistema, regra ou indicador.",
+        helpText: "Observe se a resistência vem de medo, falta de tempo, baixa clareza, histórico ruim de implantação ou excesso de mudanças simultâneas.",
+        indices: ["IMIA", "IGIA", "IPV"],
+        reportHook: "Indica risco de adoção e necessidade de governança, comunicação e implantação gradual.",
+      },
+      {
+        id: "ausencia_chave",
+        question: "Se alguém-chave faltasse, o que travaria?",
+        consultantPrompt: "Essa pergunta testa a resiliência da operação. Quando uma ausência curta causa travas relevantes, existe risco de continuidade.",
+        objective: "Avaliar dependência de pessoas-chave, documentação e distribuição de responsabilidades.",
+        options: ["Decisões ficariam paradas", "Clientes ou prazos seriam afetados", "Dados importantes ficariam inacessíveis", "A equipe contornaria com esforço", "Pouco impacto"],
+        detailPlaceholder: "Descreva quais rotinas seriam afetadas e como a equipe tentaria contornar.",
+        helpText: "Observe senhas, históricos, aprovações, contatos, exceções, planilhas e decisões que dependem de uma pessoa específica.",
+        indices: ["ICO", "IGIA", "IPV"],
+        reportHook: "Mostra risco de continuidade e indica maturidade de documentação, distribuição de conhecimento e governança operacional.",
+      },
     ],
   },
   {
@@ -143,11 +462,61 @@ const assessmentStages = [
     title: "Tecnologia, automação e IA",
     explanation: "Investigamos ferramentas, integrações, automações existentes e cuidados de governança.",
     questions: [
-      ["ferramentas", "Quais sistemas ou ferramentas a empresa usa hoje?", "WhatsApp, planilhas, e-mail, sistema financeiro e ferramentas de gestão pontuais."],
-      ["integracoes", "Esses sistemas conversam entre si?", "Pouco. A maior parte das informações precisa ser copiada ou conferida manualmente."],
-      ["automacoes", "Existem automações em funcionamento?", "Existem automações simples, mas ainda sem desenho estratégico."],
-      ["uso_ia", "A empresa já usa IA em alguma área?", "Usa pontualmente para texto, pesquisa e apoio operacional, mas sem governança definida."],
-      ["politica_ia", "Existe alguma política, orientação ou cuidado sobre uso de IA, dados, segurança ou LGPD?", "Ainda não existe uma política formal."],
+      {
+        id: "ferramentas",
+        question: "Quais ferramentas sustentam a rotina?",
+        consultantPrompt: "Agora vou olhar para a base tecnológica como ela é, não como deveria ser. Ferramentas informais também fazem parte da operação real.",
+        objective: "Mapear ferramentas usadas, maturidade digital e dependência de controles paralelos.",
+        options: ["WhatsApp, e-mail e planilhas", "Sistema financeiro ou ERP", "CRM ou ferramenta comercial", "Gestão de tarefas ou projetos", "Vários sistemas especializados"],
+        detailPlaceholder: "Liste as principais ferramentas, áreas que usam e onde ainda há controle paralelo.",
+        helpText: "Observe o que a equipe usa todos os dias para vender, entregar, cobrar, acompanhar, registrar e decidir.",
+        indices: ["IMIA", "IPA", "IGIA"],
+        reportHook: "Mostra a base real sobre a qual qualquer evolução teria que se apoiar, incluindo riscos de controles paralelos.",
+      },
+      {
+        id: "integracoes",
+        question: "As informações fluem entre ferramentas?",
+        consultantPrompt: "Quero entender se as ferramentas reduzem esforço ou se criam pontes manuais entre áreas, sistemas e decisões.",
+        objective: "Avaliar integração, duplicidade de dados e retrabalho entre ferramentas.",
+        options: ["Quase tudo precisa ser copiado", "Há integrações pontuais", "Alguns fluxos já conversam", "A operação é bem integrada", "Não temos clareza"],
+        detailPlaceholder: "Explique onde há cópia manual, exportação, importação, duplicidade ou conferência entre sistemas.",
+        helpText: "Observe se uma mesma informação precisa ser digitada mais de uma vez ou se alguém faz planilha para juntar dados de ferramentas diferentes.",
+        indices: ["ICO", "IPA", "IGIA", "IPV"],
+        reportHook: "Indica risco de inconsistência, perda de tempo e oportunidade futura de integração ou simplificação de fluxo.",
+      },
+      {
+        id: "automacoes",
+        question: "Que rotinas já acontecem automaticamente?",
+        consultantPrompt: "Quero saber se a empresa já tem alguma experiência prática com automação, mesmo simples. Isso mostra maturidade e também possíveis aprendizados.",
+        objective: "Avaliar maturidade de automação, experiência prévia e confiabilidade dos fluxos existentes.",
+        options: ["Nada relevante é automático", "Há alertas ou respostas simples", "Há integrações pontuais", "Alguns fluxos economizam tempo", "Automação já faz parte da rotina"],
+        detailPlaceholder: "Descreva automações existentes, onde funcionam bem e onde ainda exigem intervenção manual.",
+        helpText: "Considere lembretes, respostas automáticas, integrações, disparos, geração de documentos, atualizações de status ou rotinas de sistema.",
+        indices: ["IMIA", "IPA", "IGIA"],
+        reportHook: "Mostra maturidade operacional para automação e se a empresa já tem base para evoluir com menor risco.",
+      },
+      {
+        id: "uso_ia",
+        question: "Como recursos inteligentes aparecem na rotina?",
+        consultantPrompt: "Agora quero entender se tecnologias mais recentes já entraram na rotina ou se aparecem apenas como iniciativas isoladas de algumas pessoas.",
+        objective: "Avaliar maturidade inicial em IA, adoção informal e risco de uso sem critério.",
+        options: ["Não aparecem na rotina", "Uso individual e informal", "Apoiam textos ou pesquisas", "Apoiam tarefas de áreas específicas", "Já influenciam processos recorrentes"],
+        detailPlaceholder: "Explique quais usos existem, quem usa, com que frequência e se há algum cuidado definido.",
+        helpText: "Observe usos em texto, pesquisa, análise, atendimento, resumo, classificação, organização de informação ou apoio a decisões. O foco é prática real, não intenção futura.",
+        indices: ["IMIA", "IGIA", "IPA"],
+        reportHook: "Alimenta maturidade em IA e revela risco de uso informal sem governança, registro ou critério de qualidade.",
+      },
+      {
+        id: "politica_ia",
+        question: "Há regras para dados e uso de tecnologia?",
+        consultantPrompt: "Antes de ampliar qualquer uso tecnológico, preciso entender se existem limites claros sobre dados, segurança, privacidade e responsabilidade.",
+        objective: "Avaliar governança, segurança, LGPD e clareza de responsabilidades no uso de tecnologia e IA.",
+        options: ["Não há orientação definida", "Há combinados informais", "Há regras básicas documentadas", "Há política formal e conhecida", "Não sei avaliar"],
+        detailPlaceholder: "Descreva regras, restrições, aprovações, cuidados com dados ou orientações dadas à equipe.",
+        helpText: "Observe se a equipe sabe que dados pode usar, que informações não deve inserir em ferramentas, quem aprova usos sensíveis e como erros são tratados.",
+        indices: ["IGIA", "IMIA", "IPV"],
+        reportHook: "Sinaliza maturidade de governança e risco de exposição de dados, uso inconsistente ou baixa responsabilização.",
+      },
     ],
   },
   {
@@ -155,13 +524,172 @@ const assessmentStages = [
     title: "Síntese final",
     explanation: "Fechamos a entrevista conectando prioridades, resultado esperado e próximos passos.",
     questions: [
-      ["ponto_importante", "Existe algum ponto importante sobre a empresa que ainda não apareceu?", "Ainda há dúvidas sobre quais iniciativas devem ser priorizadas primeiro."],
-      ["prioridade_final", "Se você tivesse que escolher uma prioridade para os próximos meses, qual seria?", "Organizar dados e automatizar acompanhamento comercial e operacional."],
-      ["resultado_pratico", "Qual seria um bom resultado prático dessa iniciativa para a empresa?", "Ganhar tempo, reduzir perdas de oportunidade e tomar decisões com mais clareza."],
-      ["contato_achados", "Você gostaria de ser contatado para uma conversa sobre os achados do diagnóstico?", "Sim, gostaria de conversar sobre os principais achados e próximos passos."],
+      {
+        id: "ponto_importante",
+        question: "Que contexto ainda falta considerar?",
+        consultantPrompt: "Antes de fechar, quero abrir espaço para algo que o roteiro não capturou. Muitas vezes o ponto mais importante está numa exceção.",
+        objective: "Capturar restrições, riscos, iniciativas paralelas ou contexto estratégico não mapeado.",
+        options: ["Há uma mudança estratégica em curso", "Há um risco operacional relevante", "Há restrição de orçamento ou prazo", "Há projeto paralelo relacionado", "Nada relevante agora"],
+        detailPlaceholder: "Inclua qualquer contexto que possa mudar a leitura do diagnóstico.",
+        helpText: "Observe mudanças societárias, expansão, troca de sistema, pressão de caixa, contratação, crise, auditoria, meta agressiva ou limitação técnica.",
+        indices: ["IGIA", "IPE", "IPV"],
+        reportHook: "Evita diagnóstico descolado do contexto e registra fatores que podem alterar prioridade, risco ou viabilidade.",
+      },
+      {
+        id: "prioridade_final",
+        question: "Qual prioridade deveria vir primeiro?",
+        consultantPrompt: "Depois de percorrer operação, clientes, dados, pessoas e tecnologia, quero sua leitura final sobre o que mais precisa de atenção.",
+        objective: "Confirmar prioridade executiva após reflexão guiada pela entrevista.",
+        options: ["Organizar dados e indicadores", "Reduzir controles manuais", "Melhorar acompanhamento comercial", "Diminuir dependências críticas", "Definir regras de governança"],
+        detailPlaceholder: "Explique por que essa prioridade vem antes das outras e qual problema ela destravaria.",
+        helpText: "Escolha a prioridade que reduz perda, risco ou incerteza de forma mais relevante. Ela pode confirmar ou mudar sua percepção inicial.",
+        indices: ["IPE", "IPA", "IGIA", "IPV"],
+        reportHook: "Define o eixo do resumo executivo e ajuda a separar prioridade real de temas secundários.",
+      },
+      {
+        id: "resultado_pratico",
+        question: "Que resultado provaria avanço?",
+        consultantPrompt: "Quero traduzir prioridade em evidência prática. Um bom próximo passo precisa ser percebido na rotina, não apenas descrito em intenção.",
+        objective: "Definir resultado observável para avaliar impacto futuro.",
+        options: ["Menos tempo em tarefas repetidas", "Menos oportunidades perdidas", "Mais previsibilidade de gestão", "Melhor resposta ao cliente", "Decisões com dados mais claros"],
+        detailPlaceholder: "Descreva como a empresa perceberia esse avanço na prática.",
+        helpText: "Observe sinais mensuráveis ou visíveis: horas poupadas, prazo menor, menos erros, mais retorno no tempo certo ou informação confiável para decidir.",
+        indices: ["IPE", "IPA", "IPV"],
+        reportHook: "Conecta achados a impacto prático e cria referência para avaliar valor em uma etapa posterior.",
+      },
+      {
+        id: "contato_achados",
+        question: "Faz sentido revisar os achados em conversa?",
+        consultantPrompt: "Com a entrevista concluída, posso registrar se uma leitura acompanhada dos achados ajudaria a organizar prioridades e próximos passos.",
+        objective: "Registrar interesse em aprofundamento consultivo sem alterar o diagnóstico.",
+        options: ["Sim, quero revisar os achados", "Talvez, após ver o relatório", "Prefiro apenas receber o diagnóstico", "Não neste momento"],
+        detailPlaceholder: "Se quiser, informe disponibilidade, canal preferido ou ponto que gostaria de aprofundar.",
+        helpText: "Esta resposta não muda a análise. Ela apenas indica se você quer discutir interpretação, prioridades e riscos depois do Pré-Diagnóstico.",
+        indices: ["IGIA"],
+        reportHook: "Indica intenção de continuidade e necessidade de traduzir achados em decisão executiva.",
+      },
     ],
   },
 ];
+
+const questionBlockDefinitions = questionLibrarySeedBlocks.map(({ questions, ...block }, index) => ({
+  ...block,
+  order: block.order ?? (index + 1) * 10,
+}));
+
+const questionMetadataByBlock = {
+  qualificacao: {
+    subtheme: "Qualificação e enquadramento",
+    frameworkBase: "Qualificação consultiva IA 360",
+    findingType: "contexto",
+  },
+  contexto: {
+    subtheme: "Prioridade e restrições do negócio",
+    frameworkBase: "Contexto estratégico IA 360",
+    findingType: "prioridade",
+  },
+  operacao: {
+    subtheme: "Processos, gargalos e dependências",
+    frameworkBase: "Complexidade operacional IA 360",
+    findingType: "risco_operacional",
+  },
+  clientes: {
+    subtheme: "Receita, clientes e perda comercial",
+    frameworkBase: "Potencial econômico IA 360",
+    findingType: "perda_valor",
+  },
+  informacoes: {
+    subtheme: "Dados, indicadores e decisão",
+    frameworkBase: "Maturidade informacional IA 360",
+    findingType: "maturidade_dados",
+  },
+  pessoas: {
+    subtheme: "Rotina, conhecimento e adoção",
+    frameworkBase: "Capacidade organizacional IA 360",
+    findingType: "risco_adocao",
+  },
+  tecnologia: {
+    subtheme: "Ferramentas, automação e governança",
+    frameworkBase: "Maturidade tecnológica IA 360",
+    findingType: "maturidade_tecnologica",
+  },
+  sintese: {
+    subtheme: "Síntese executiva e próximos passos",
+    frameworkBase: "Síntese consultiva IA 360",
+    findingType: "sintese",
+  },
+};
+
+const defaultQuestionApplicability = {
+  applicableProfiles: ["all"],
+  applicableCompanySizes: ["all"],
+  applicableSegments: ["all"],
+  applicableRespondentRoles: ["all"],
+};
+
+function createLibraryQuestion(blockId, question, questionIndex) {
+  const blockMetadata = questionMetadataByBlock[blockId] || {};
+
+  return {
+    id: question.id,
+    version: question.version || "1.0.0",
+    status: question.status || "active",
+    block: blockId,
+    subtheme: question.subtheme || blockMetadata.subtheme || "Diagnóstico consultivo",
+    frameworkBase: question.frameworkBase || blockMetadata.frameworkBase || "Assessment IA 360",
+    question: question.question,
+    consultantPrompt: question.consultantPrompt,
+    objective: question.objective,
+    hypothesis: question.hypothesis || question.reportHook || question.objective,
+    options: question.options,
+    detailPlaceholder: question.detailPlaceholder,
+    helpText: question.helpText,
+    reportHook: question.reportHook,
+    findingType: question.findingType || blockMetadata.findingType || "achado_consultivo",
+    indices: question.indices,
+    weight: question.weight ?? 1,
+    applicableProfiles: question.applicableProfiles || defaultQuestionApplicability.applicableProfiles,
+    applicableCompanySizes: question.applicableCompanySizes || defaultQuestionApplicability.applicableCompanySizes,
+    applicableSegments: question.applicableSegments || defaultQuestionApplicability.applicableSegments,
+    applicableRespondentRoles: question.applicableRespondentRoles || defaultQuestionApplicability.applicableRespondentRoles,
+    order: question.order ?? (questionIndex + 1) * 10,
+  };
+}
+
+const questionLibrary = questionLibrarySeedBlocks.flatMap((block) =>
+  block.questions.map((question, questionIndex) => createLibraryQuestion(block.id, question, questionIndex))
+);
+
+function buildInterviewFlowFromLibrary(library = questionLibrary) {
+  const blockOrderById = new Map(questionBlockDefinitions.map((block) => [block.id, block.order]));
+  const activeQuestions = library
+    .filter((question) => question.status === "active")
+    .sort((a, b) => {
+      const blockOrderA = blockOrderById.get(a.block) ?? Number.MAX_SAFE_INTEGER;
+      const blockOrderB = blockOrderById.get(b.block) ?? Number.MAX_SAFE_INTEGER;
+      return blockOrderA - blockOrderB || a.order - b.order || a.id.localeCompare(b.id);
+    });
+
+  const questionsByBlock = activeQuestions.reduce((groups, question) => {
+    if (!groups.has(question.block)) groups.set(question.block, []);
+    groups.get(question.block).push(question);
+    return groups;
+  }, new Map());
+
+  return questionBlockDefinitions
+    .slice()
+    .sort((a, b) => a.order - b.order)
+    .map((block) => ({
+      id: block.id,
+      title: block.title,
+      explanation: block.explanation,
+      questions: questionsByBlock.get(block.id) || [],
+    }))
+    .filter((block) => block.questions.length > 0);
+}
+
+const interviewFlow = buildInterviewFlowFromLibrary(questionLibrary);
+const assessmentStages = interviewFlow;
 
 const adminItems = [
   "Dashboard",
@@ -175,11 +703,13 @@ const adminItems = [
 ];
 
 const ASSESSMENT_STORAGE_KEY = "geia_assessment_build_01";
+const ASSESSMENT_FLOW_VERSION = "question-library-build-03";
 const app = document.querySelector("#app");
 let assessmentState = loadAssessmentState();
 
 function defaultAssessmentState() {
   return {
+    flowVersion: ASSESSMENT_FLOW_VERSION,
     currentStage: 0,
     answers: {},
     hasStarted: false,
@@ -198,6 +728,7 @@ function loadAssessmentState() {
     return {
       ...defaultAssessmentState(),
       ...parsed,
+      flowVersion: ASSESSMENT_FLOW_VERSION,
       answers: parsed.answers || {},
       currentStage: Number.isInteger(parsed.currentStage) ? parsed.currentStage : parsed.step || 0,
     };
@@ -731,7 +1262,7 @@ function diagnosisPage() {
           <p>${stage.explanation}</p>
         </div>
         <div class="interview-questions">
-          ${stage.questions.map(([id, question, example]) => interviewQuestion(stage.id, id, question, example)).join("")}
+          ${stage.questions.map((question) => interviewQuestion(stage, question)).join("")}
         </div>
         <div class="diagnosis-actions">
           ${actionButton("Voltar", "stage-back", "secondary")}
@@ -765,20 +1296,48 @@ function assessmentProgressPanel(currentIndex, progress) {
   `;
 }
 
-function interviewQuestion(stageId, questionId, question, example) {
-  const key = answerKey(stageId, questionId);
-  const value = assessmentState.answers[key] || "";
+function interviewQuestion(stage, question) {
+  const key = answerKey(stage.id, question.id);
+  const answer = getStructuredAnswer(key, question);
+  const selectedOption = answer.selectedOption || "";
+  const detailValue = answer.detail || "";
+  const questionText = question.question || question.title;
 
   return `
-    <article class="interview-question">
-      <label for="${key}">
-        <span>${question}</span>
-        <textarea id="${key}" data-answer-input="${key}" rows="4" placeholder="Responda com o máximo de contexto que fizer sentido.">${escapeHtml(value)}</textarea>
+    <article class="interview-question" data-question-key="${key}">
+      <div class="consultant-prompt">
+        <span>Consultor Virtual</span>
+        <p>${escapeHtml(question.consultantPrompt)}</p>
+      </div>
+      <div class="question-body">
+        <h2>${escapeHtml(questionText)}</h2>
+        <div class="answer-options" role="group" aria-label="${escapeHtml(questionText)}">
+          ${question.options
+            .map(
+              (option) => `
+                <button
+                  class="option-card ${option === selectedOption ? "selected" : ""}"
+                  type="button"
+                  data-action="select-option"
+                  data-answer-option="${key}"
+                  data-option-value="${escapeHtml(option)}"
+                  aria-pressed="${option === selectedOption ? "true" : "false"}"
+                >
+                  ${escapeHtml(option)}
+                </button>
+              `
+            )
+            .join("")}
+        </div>
+      </div>
+      <label class="detail-field" for="${key}">
+        <span>Detalhes adicionais</span>
+        <textarea id="${key}" data-answer-detail="${key}" rows="4" placeholder="${escapeHtml(question.detailPlaceholder)}">${escapeHtml(detailValue)}</textarea>
       </label>
       <button class="help-answer" type="button" data-action="toggle-help">Preciso de ajuda para responder</button>
       <div class="answer-example">
-        <strong>Exemplo de resposta</strong>
-        <p>${example}</p>
+        <strong>Ajuda do Consultor Virtual</strong>
+        <p>${escapeHtml(question.helpText)}</p>
       </div>
     </article>
   `;
@@ -788,13 +1347,56 @@ function answerKey(stageId, questionId) {
   return `${stageId}.${questionId}`;
 }
 
+function isStructuredAnswer(answer) {
+  return answer && typeof answer === "object" && !Array.isArray(answer);
+}
+
+function getStructuredAnswer(key, question) {
+  const existing = assessmentState.answers[key];
+
+  if (isStructuredAnswer(existing)) {
+    return {
+      selectedOption: "",
+      detail: "",
+      objective: question?.objective || "",
+      indices: question?.indices || [],
+      reportHook: question?.reportHook || "",
+      ...existing,
+    };
+  }
+
+  return {
+    selectedOption: "",
+    detail: typeof existing === "string" ? existing : "",
+    objective: question?.objective || "",
+    indices: question?.indices || [],
+    reportHook: question?.reportHook || "",
+    questionId: question?.id || key,
+    question: question?.question || question?.title || "",
+  };
+}
+
+function answerToText(answer) {
+  if (typeof answer === "string") return answer.trim();
+  if (!isStructuredAnswer(answer)) return "";
+
+  return [answer.selectedOption, answer.detail]
+    .map((part) => String(part || "").trim())
+    .filter(Boolean)
+    .join(" - ");
+}
+
+function isAnswerFilled(answer) {
+  return Boolean(answerToText(answer));
+}
+
 function getAnswer(stageId, questionId) {
-  return assessmentState.answers[answerKey(stageId, questionId)] || "";
+  return answerToText(assessmentState.answers[answerKey(stageId, questionId)]);
 }
 
 function getAssessmentProgress() {
   const total = assessmentStages.reduce((sum, stage) => sum + stage.questions.length, 0);
-  const answered = Object.values(assessmentState.answers).filter((answer) => String(answer).trim()).length;
+  const answered = Object.values(assessmentState.answers).filter(isAnswerFilled).length;
   return { total, answered };
 }
 
@@ -1068,6 +1670,44 @@ function viewExample() {
   window.location.hash = linkTo("assessmentExemplo");
 }
 
+function findQuestionByKey(key) {
+  const [stageId, questionId] = String(key || "").split(".");
+  const stage = assessmentStages.find((item) => item.id === stageId);
+  return stage?.questions.find((question) => question.id === questionId) || null;
+}
+
+function setStructuredAnswer(key, question, patch) {
+  const [stageId, questionId] = String(key || "").split(".");
+  const nextAnswer = {
+    ...getStructuredAnswer(key, question),
+    stageId,
+    questionId,
+    question: question?.question || question?.title || "",
+    objective: question?.objective || "",
+    indices: question?.indices || [],
+    reportHook: question?.reportHook || "",
+    ...patch,
+    updatedAt: new Date().toISOString(),
+  };
+
+  assessmentState.hasStarted = true;
+  assessmentState.orientationSeen = true;
+  assessmentState.answers[key] = nextAnswer;
+  assessmentState.completed = false;
+  assessmentState.report = null;
+  saveAssessmentState();
+}
+
+function setAnswerOption(key, value) {
+  const question = findQuestionByKey(key);
+  setStructuredAnswer(key, question, { selectedOption: value });
+}
+
+function setAnswerDetail(key, value) {
+  const question = findQuestionByKey(key);
+  setStructuredAnswer(key, question, { detail: value });
+}
+
 function setAnswer(key, value) {
   assessmentState.hasStarted = true;
   assessmentState.orientationSeen = true;
@@ -1148,6 +1788,26 @@ function bindAssessmentFlow() {
 
   document.querySelectorAll('[data-action="view-example"]').forEach((item) => {
     item.addEventListener("click", viewExample);
+  });
+
+  document.querySelectorAll('[data-action="select-option"]').forEach((item) => {
+    item.addEventListener("click", () => {
+      const key = item.dataset.answerOption;
+      const value = item.dataset.optionValue;
+      setAnswerOption(key, value);
+
+      item.closest(".answer-options")?.querySelectorAll(".option-card").forEach((option) => {
+        const isSelected = option === item;
+        option.classList.toggle("selected", isSelected);
+        option.setAttribute("aria-pressed", String(isSelected));
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-answer-detail]").forEach((input) => {
+    input.addEventListener("input", () => {
+      setAnswerDetail(input.dataset.answerDetail, input.value);
+    });
   });
 
   document.querySelectorAll("[data-answer-input]").forEach((input) => {
